@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesto 360 - Sistema de Gestão</title>
+    <!-- Tailwind CSS para estilização rápida e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons para ícones modernos -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS (xlsx) para exportação para Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos personalizados */
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* Scrollbar customizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .sidebar-link.active {
+            background-color: #4f46e5;
+            color: white;
+        }
+        /* Animações */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="flex h-screen bg-gray-200">
+        <!-- Sidebar -->
+        <aside class="w-64 flex-shrink-0 bg-gray-800 text-gray-200 flex flex-col">
+            <div class="h-16 flex items-center justify-center text-2xl font-bold text-white tracking-wider border-b border-gray-700">
+                Gestor 360
+            </div>
+            <nav class="flex-1 px-4 py-4 space-y-2">
+                <a href="#" onclick="showPage('home')" class="sidebar-link flex items-center px-4 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200 active">
+                    <i data-lucide="home" class="w-5 h-5 mr-3"></i> Home
+                </a>
+                <a href="#" onclick="showPage('dashboard')" class="sidebar-link flex items-center px-4 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i> Dashboard
+                </a>
+                <a href="#" onclick="showPage('vendas')" class="sidebar-link flex items-center px-4 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200">
+                    <i data-lucide="shopping-cart" class="w-5 h-5 mr-3"></i> Vendas
+                </a>
+                <a href="#" onclick="showPage('clientes')" class="sidebar-link flex items-center px-4 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200">
+                    <i data-lucide="users" class="w-5 h-5 mr-3"></i> Clientes
+                </a>
+                <a href="#" onclick="showPage('estoque')" class="sidebar-link flex items-center px-4 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200">
+                    <i data-lucide="archive" class="w-5 h-5 mr-3"></i> Estoque
+                </a>
+                <a href="#" onclick="showPage('relatorios')" class="sidebar-link flex items-center px-4 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200">
+                    <i data-lucide="file-text" class="w-5 h-5 mr-3"></i> Relatórios
+                </a>
+                <a href="#" onclick="showPage('campanhas')" class="sidebar-link flex items-center px-4 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200">
+                    <i data-lucide="send" class="w-5 h-5 mr-3"></i> Campanhas
+                </a>
+                <a href="#" onclick="showPage('usuarios')" class="sidebar-link flex items-center px-4 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200">
+                    <i data-lucide="user-cog" class="w-5 h-5 mr-3"></i> Usuários
+                </a>
+            </nav>
+            <div class="p-4 border-t border-gray-700">
+                <div class="flex items-center">
+                    <img class="h-10 w-10 rounded-full object-cover" src="https://placehold.co/100x100/4F46E5/FFFFFF?text=A" alt="Avatar do usuário">
+                    <div class="ml-3">
+                        <p class="text-sm font-semibold text-white">Ana gerente</p>
+                        <p class="text-xs text-gray-400">Gerente</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main class="flex-1 overflow-y-auto bg-gray-100">
+            <div class="p-6 md:p-8">
+
+                <!-- Página: Home (Registro de Vendas) -->
+                <div id="page-home" class="page-content fade-in">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-6">Registro de Venda</h1>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Formulário de venda -->
+                        <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-md">
+                            <h2 class="text-xl font-semibold mb-4 text-gray-700">Nova Venda</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="venda-cliente" class="block text-sm font-medium text-gray-600">Cliente</label>
+                                    <select id="venda-cliente" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"></select>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="md:col-span-2">
+                                        <label for="venda-produto" class="block text-sm font-medium text-gray-600">Produto</label>
+                                        <select id="venda-produto" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"></select>
+                                    </div>
+                                    <div>
+                                        <label for="venda-qtd" class="block text-sm font-medium text-gray-600">Quantidade</label>
+                                        <input type="number" id="venda-qtd" value="1" min="1" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                    </div>
+                                </div>
+                                <button onclick="adicionarItemVenda()" class="w-full flex justify-center items-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                    <i data-lucide="plus-circle" class="w-5 h-5 mr-2"></i> Adicionar Item
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Carrinho/Resumo da Venda -->
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h2 class="text-xl font-semibold mb-4 text-gray-700">Resumo do Pedido</h2>
+                            <div id="carrinho-venda" class="space-y-3 min-h-[120px]">
+                                <!-- Itens serão adicionados aqui -->
+                                <p class="text-gray-500 text-center py-8">Nenhum item adicionado.</p>
+                            </div>
+                            <div class="border-t border-gray-200 mt-4 pt-4">
+                                <div class="flex justify-between font-bold text-lg text-gray-800">
+                                    <span>Total:</span>
+                                    <span id="venda-total">R$ 0,00</span>
+                                </div>
+                                <button onclick="finalizarVenda()" class="mt-4 w-full py-2 px-4 rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 font-semibold focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                                    Finalizar Venda
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Página: Dashboard -->
+                <div id="page-dashboard" class="page-content fade-in hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-6">Dashboard</h1>
+                    <!-- Cards de Métricas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        <div class="bg-white p-6 rounded-lg shadow-md flex items-center">
+                            <div class="bg-blue-100 p-3 rounded-full">
+                                <i data-lucide="dollar-sign" class="w-6 h-6 text-blue-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm text-gray-500">Faturamento (Hoje)</p>
+                                <p id="metric-faturamento-hoje" class="text-2xl font-bold text-gray-800">R$ 0,00</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md flex items-center">
+                           <div class="bg-green-100 p-3 rounded-full">
+                                <i data-lucide="shopping-cart" class="w-6 h-6 text-green-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm text-gray-500">Vendas (Hoje)</p>
+                                <p id="metric-vendas-hoje" class="text-2xl font-bold text-gray-800">0</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md flex items-center">
+                             <div class="bg-yellow-100 p-3 rounded-full">
+                                <i data-lucide="users" class="w-6 h-6 text-yellow-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm text-gray-500">Novos Clientes (Mês)</p>
+                                <p id="metric-novos-clientes" class="text-2xl font-bold text-gray-800">0</p>
+                            </div>
+                        </div>
+                         <div class="bg-white p-6 rounded-lg shadow-md flex items-center">
+                             <div class="bg-red-100 p-3 rounded-full">
+                                <i data-lucide="package-x" class="w-6 h-6 text-red-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm text-gray-500">Baixo Estoque</p>
+                                <p id="metric-baixo-estoque" class="text-2xl font-bold text-gray-800">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Gráficos -->
+                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                        <div class="lg:col-span-3 bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="font-semibold text-gray-700 mb-2">Vendas nos Últimos 7 Dias</h3>
+                            <canvas id="vendasChart"></canvas>
+                        </div>
+                        <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="font-semibold text-gray-700 mb-2">Vendas por Categoria</h3>
+                            <canvas id="categoriasChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Página: Vendas -->
+                <div id="page-vendas" class="page-content fade-in hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-6">Histórico de Vendas</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <div class="flex flex-wrap items-center justify-between mb-4 gap-4">
+                            <h2 class="text-xl font-semibold text-gray-700">Vendas Realizadas</h2>
+                            <div class="flex items-center gap-4">
+                                <div>
+                                    <label for="data-inicio" class="text-sm font-medium text-gray-600">De:</label>
+                                    <input type="date" id="data-inicio" class="p-2 border border-gray-300 rounded-md">
+                                </div>
+                                <div>
+                                    <label for="data-fim" class="text-sm font-medium text-gray-600">Até:</label>
+                                    <input type="date" id="data-fim" class="p-2 border border-gray-300 rounded-md">
+                                </div>
+                                <button onclick="filtrarVendas()" class="py-2 px-4 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Filtrar</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3">ID Venda</th>
+                                        <th scope="col" class="px-6 py-3">Cliente</th>
+                                        <th scope="col" class="px-6 py-3">Data</th>
+                                        <th scope="col" class="px-6 py-3">Itens</th>
+                                        <th scope="col" class="px-6 py-3">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-vendas">
+                                    <!-- Linhas de vendas aqui -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Página: Clientes -->
+                <div id="page-clientes" class="page-content fade-in hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-6">Gestão de Clientes</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                         <div class="flex flex-wrap items-center justify-between mb-4 gap-4">
+                            <h2 class="text-xl font-semibold text-gray-700">Lista de Clientes</h2>
+                             <div class="flex items-center gap-4">
+                                <input type="text" id="filtro-cliente-nome" placeholder="Buscar por nome..." class="p-2 border border-gray-300 rounded-md">
+                                <select id="filtro-cliente-tag" class="p-2 border border-gray-300 rounded-md">
+                                    <option value="">Todas as Tags</option>
+                                    <!-- Tags serão populadas aqui -->
+                                </select>
+                                <select id="filtro-cliente-sexo" class="p-2 border border-gray-300 rounded-md">
+                                    <option value="">Todos os Sexos</option>
+                                    <option value="Masculino">Masculino</option>
+                                    <option value="Feminino">Feminino</option>
+                                </select>
+                                <button onclick="filtrarClientes()" class="py-2 px-4 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Filtrar</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3">Nome</th>
+                                        <th scope="col" class="px-6 py-3">Contato</th>
+                                        <th scope="col" class="px-6 py-3">Total Gasto</th>
+                                        <th scope="col" class="px-6 py-3">Compras</th>
+                                        <th scope="col" class="px-6 py-3">Tags</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-clientes">
+                                    <!-- Linhas de clientes aqui -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Página: Estoque -->
+                <div id="page-estoque" class="page-content fade-in hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-6">Controle de Estoque</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                         <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xl font-semibold text-gray-700">Produtos Cadastrados</h2>
+                            <button onclick="abrirModalProduto()" class="py-2 px-4 bg-green-600 text-white rounded-md hover:bg-green-700 flex items-center">
+                                <i data-lucide="plus" class="w-5 h-5 mr-2"></i> Novo Produto
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3">SKU</th>
+                                        <th scope="col" class="px-6 py-3">Produto</th>
+                                        <th scope="col" class="px-6 py-3">Categoria</th>
+                                        <th scope="col" class="px-6 py-3">Cor</th>
+                                        <th scope="col" class="px-6 py-3">Tamanho</th>
+                                        <th scope="col" class="px-6 py-3">Qtd</th>
+                                        <th scope="col" class="px-6 py-3">Preço</th>
+                                        <th scope="col" class="px-6 py-3">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-estoque">
+                                    <!-- Linhas de produtos aqui -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Página: Relatórios -->
+                <div id="page-relatorios" class="page-content fade-in hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-6">Central de Relatórios</h1>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-lg shadow-md flex flex-col justify-between">
+                            <div>
+                                <i data-lucide="trending-down" class="w-10 h-10 text-red-500 mb-3"></i>
+                                <h3 class="text-lg font-semibold text-gray-800">Previsão de Churn</h3>
+                                <p class="text-sm text-gray-500 mt-1">Identifique clientes com alta probabilidade de deixar de comprar.</p>
+                            </div>
+                            <button onclick="exportarRelatorio('churn')" class="mt-4 w-full py-2 px-3 bg-gray-800 text-white rounded-md hover:bg-gray-900 text-sm font-semibold flex items-center justify-center">
+                                <i data-lucide="download" class="w-4 h-4 mr-2"></i> Baixar em Excel
+                            </button>
+                        </div>
+                         <div class="bg-white p-6 rounded-lg shadow-md flex flex-col justify-between">
+                            <div>
+                                <i data-lucide="user-check" class="w-10 h-10 text-green-500 mb-3"></i>
+                                <h3 class="text-lg font-semibold text-gray-800">Lista de Clientes Ativos</h3>
+                                <p class="text-sm text-gray-500 mt-1">Relação completa de todos os clientes cadastrados e ativos.</p>
+                            </div>
+                            <button onclick="exportarRelatorio('clientes')" class="mt-4 w-full py-2 px-3 bg-gray-800 text-white rounded-md hover:bg-gray-900 text-sm font-semibold flex items-center justify-center">
+                                <i data-lucide="download" class="w-4 h-4 mr-2"></i> Baixar em Excel
+                            </button>
+                        </div>
+                         <div class="bg-white p-6 rounded-lg shadow-md flex flex-col justify-between">
+                            <div>
+                                <i data-lucide="boxes" class="w-10 h-10 text-blue-500 mb-3"></i>
+                                <h3 class="text-lg font-semibold text-gray-800">Inventário de Produtos</h3>
+                                <p class="text-sm text-gray-500 mt-1">Lista completa de todos os produtos em estoque.</p>
+                            </div>
+                           <button onclick="exportarRelatorio('produtos')" class="mt-4 w-full py-2 px-3 bg-gray-800 text-white rounded-md hover:bg-gray-900 text-sm font-semibold flex items-center justify-center">
+                                <i data-lucide="download" class="w-4 h-4 mr-2"></i> Baixar em Excel
+                            </button>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md flex flex-col justify-between">
+                            <div>
+                                <i data-lucide="trending-up" class="w-10 h-10 text-indigo-500 mb-3"></i>
+                                <h3 class="text-lg font-semibold text-gray-800">Previsão de Vendas</h3>
+                                <p class="text-sm text-gray-500 mt-1">Projeção de vendas para o próximo período com base em dados históricos.</p>
+                            </div>
+                           <button onclick="exportarRelatorio('previsao_vendas')" class="mt-4 w-full py-2 px-3 bg-gray-800 text-white rounded-md hover:bg-gray-900 text-sm font-semibold flex items-center justify-center">
+                                <i data-lucide="download" class="w-4 h-4 mr-2"></i> Baixar em Excel
+                            </button>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md flex flex-col justify-between">
+                            <div>
+                                <i data-lucide="shopping-basket" class="w-10 h-10 text-orange-500 mb-3"></i>
+                                <h3 class="text-lg font-semibold text-gray-800">Sugestões de Compras</h3>
+                                <p class="text-sm text-gray-500 mt-1">Recomendações de reposição de estoque com base na velocidade de venda.</p>
+                            </div>
+                           <button onclick="exportarRelatorio('sugestao_compras')" class="mt-4 w-full py-2 px-3 bg-gray-800 text-white rounded-md hover:bg-gray-900 text-sm font-semibold flex items-center justify-center">
+                                <i data-lucide="download" class="w-4 h-4 mr-2"></i> Baixar em Excel
+                            </button>
+                        </div>
+                         <div class="bg-white p-6 rounded-lg shadow-md flex flex-col justify-between">
+                            <div>
+                                <i data-lucide="smile" class="w-10 h-10 text-yellow-500 mb-3"></i>
+                                <h3 class="text-lg font-semibold text-gray-800">Pesquisas de Satisfação</h3>
+                                <p class="text-sm text-gray-500 mt-1">Resultados consolidados das últimas pesquisas de satisfação (NPS).</p>
+                            </div>
+                           <button onclick="exportarRelatorio('satisfacao')" class="mt-4 w-full py-2 px-3 bg-gray-800 text-white rounded-md hover:bg-gray-900 text-sm font-semibold flex items-center justify-center">
+                                <i data-lucide="download" class="w-4 h-4 mr-2"></i> Baixar em Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Página: Campanhas -->
+                <div id="page-campanhas" class="page-content fade-in hidden">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-6">Campanhas de Marketing</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h2 class="text-xl font-semibold text-gray-700 mb-4">Criar Nova Campanha via WhatsApp</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-600 mb-2">Selecione o Público-Alvo</label>
+                                <div id="filtro-campanha-clientes" class="h-64 overflow-y-auto border border-gray-300 rounded-md p-2 space-y-2">
+                                    <!-- Checkboxes de clientes aqui -->
+                                </div>
+                                <p class="text-sm text-gray-500 mt-2"><span id="clientes-selecionados-count">0</span> clientes selecionados.</p>
+                            </div>
+                            <div>
+                                <label for="mensagem-campanha" class="block text-sm font-medium text-gray-600 mb-2">Mensagem</label>
+                                <textarea id="mensagem-campanha" rows="8" class="w-full p-2 border border-gray-300 rounded-md" placeholder="Digite sua mensagem aqui... Use {{nome}} para personalizar com o nome do cliente."></textarea>
+                                <button onclick="enviarCampanha()" class="mt-4 w-full py-2 px-4 bg-green-600 text-white rounded-md hover:bg-green-700 font-semibold flex items-center justify-center">
+                                    <i data-lucide="send" class="w-5 h-5 mr-2"></i> Enviar Campanha
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Página: Usuários -->
+                <div id="page-usuarios" class="page-content fade-in hidden">
+                     <h1 class="text-3xl font-bold text-gray-800 mb-6">Gestão de Usuários</h1>
+                     <div class="bg-white p-6 rounded-lg shadow-md">
+                         <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xl font-semibold text-gray-700">Usuários do Sistema</h2>
+                            <button onclick="abrirModalUsuario()" class="py-2 px-4 bg-green-600 text-white rounded-md hover:bg-green-700 flex items-center">
+                                <i data-lucide="user-plus" class="w-5 h-5 mr-2"></i> Novo Usuário
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3">Nome</th>
+                                        <th scope="col" class="px-6 py-3">Email</th>
+                                        <th scope="col" class="px-6 py-3">Tipo</th>
+                                        <th scope="col" class="px-6 py-3">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-usuarios">
+                                    <!-- Linhas de usuários aqui -->
+                                </tbody>
+                            </table>
+                        </div>
+                     </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Genérico -->
+    <div id="modal-container" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div id="modal-content" class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md mx-4 transform transition-all scale-95 opacity-0">
+             <!-- O conteúdo do modal será injetado aqui -->
+        </div>
+    </div>
+
+
+    <script>
+    // --- BANCO DE DADOS FAKE ---
+    let db = {
+        produtos: [],
+        clientes: [],
+        vendas: [],
+        usuarios: [
+            { id: 1, nome: "Ana Gerente", email: "ana.g@nexus.com", tipo: "Gerencial" },
+            { id: 2, nome: "Carlos Vendedor", email: "carlos.v@nexus.com", tipo: "Operacional" },
+            { id: 3, nome: "Mariana Caixa", email: "mariana.c@nexus.com", tipo: "Operacional" }
+        ],
+    };
+
+    let carrinhoVenda = [];
+
+    // --- FUNÇÕES DE GERAÇÃO DE DADOS FAKE ---
+    function gerarSKU(categoria, nome) {
+        const cat = categoria.substring(0, 3).toUpperCase();
+        const prod = nome.substring(0, 3).toUpperCase();
+        const num = Math.floor(1000 + Math.random() * 9000);
+        return `${cat}-${prod}-${num}`;
+    }
+
+    function popularProdutos() {
+        const produtosBase = [
+            { nome: "Camiseta Básica", categoria: "Roupas", tags: ["casual", "básico"], precos: { P: 49.9, M: 49.9, G: 52.9 } },
+            { nome: "Calça Jeans Slim", categoria: "Roupas", tags: ["street", "moderno"], precos: { 38: 129.9, 40: 129.9, 42: 139.9 } },
+            { nome: "Tênis Runner", categoria: "Calçados", tags: ["esportivo", "conforto"], precos: { 39: 249.9, 40: 249.9, 41: 259.9, 42: 259.9 } },
+            { nome: "Moletom Canguru", categoria: "Roupas", tags: ["inverno", "casual"], precos: { P: 159.9, M: 159.9, G: 169.9 } },
+            { nome: "Bota de Couro", categoria: "Calçados", tags: ["inverno", "elegante"], precos: { 38: 349.9, 39: 349.9, 40: 359.9 } },
+            { nome: "Camisa Social", categoria: "Roupas", tags: ["formal", "trabalho"], precos: { P: 99.9, M: 109.9, G: 109.9 } },
+        ];
+        const cores = ["Preto", "Branco", "Azul", "Cinza", "Verde"];
+        const tamanhos = { Roupas: ["P", "M", "G"], Calçados: ["38", "39", "40", "41", "42"] };
+        let idCounter = 1;
+
+        produtosBase.forEach(p => {
+            cores.forEach(cor => {
+                tamanhos[p.categoria].forEach(tamanho => {
+                    const preco = p.precos[tamanho] || Object.values(p.precos)[0];
+                    db.produtos.push({
+                        id: idCounter++,
+                        nome: `${p.nome} ${cor}`,
+                        descricao: `Uma ótima escolha de ${p.nome.toLowerCase()} na cor ${cor.toLowerCase()}.`,
+                        sku: gerarSKU(p.categoria, p.nome),
+                        cor: cor,
+                        tamanho: tamanho,
+                        categoria: p.categoria,
+                        tags: p.tags,
+                        preco: preco,
+                        quantidade: Math.floor(Math.random() * 50) + 5, // Estoque entre 5 e 55
+                    });
+                });
+            });
+        });
+    }
+
+    function popularClientes() {
+        const nomes = ["Lucas", "Julia", "Marcos", "Fernanda", "Rafael", "Beatriz", "Thiago", "Camila", "Gustavo", "Larissa"];
+        const sobrenomes = ["Silva", "Santos", "Oliveira", "Souza", "Lima", "Pereira", "Costa", "Almeida", "Ferreira", "Gomes"];
+        const tags = [["frequente"], ["promocao"], ["novo"], ["casual"], ["esportivo"], ["formal"], ["frequente", "casual"]];
+        
+        for (let i = 1; i <= 50; i++) {
+            const nome = nomes[Math.floor(Math.random() * nomes.length)];
+            const sobrenome = sobrenomes[Math.floor(Math.random() * sobrenomes.length)];
+            db.clientes.push({
+                id: i,
+                nome: `${nome} ${sobrenome}`,
+                email: `${nome.toLowerCase()}.${sobrenome.toLowerCase()}${i}@email.com`,
+                telefone: `(11) 9${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}`,
+                idade: Math.floor(18 + Math.random() * 50),
+                sexo: Math.random() > 0.5 ? "Masculino" : "Feminino",
+                tags: tags[Math.floor(Math.random() * tags.length)],
+                totalGasto: 0,
+                numCompras: 0
+            });
+        }
+    }
+    
+    function popularVendas() {
+        for (let i = 0; i < 200; i++) {
+            const cliente = db.clientes[Math.floor(Math.random() * db.clientes.length)];
+            const numItens = Math.floor(Math.random() * 4) + 1;
+            const itens = [];
+            let totalVenda = 0;
+
+            for (let j = 0; j < numItens; j++) {
+                const produto = db.produtos[Math.floor(Math.random() * db.produtos.length)];
+                const quantidade = Math.floor(Math.random() * 2) + 1;
+                itens.push({
+                    produtoId: produto.id,
+                    quantidade: quantidade,
+                    precoUnitario: produto.preco
+                });
+                totalVenda += produto.preco * quantidade;
+            }
+
+            const diasAtras = Math.floor(Math.random() * 90);
+            const dataVenda = new Date();
+            dataVenda.setDate(dataVenda.getDate() - diasAtras);
+
+            db.vendas.push({
+                id: 1000 + i,
+                clienteId: cliente.id,
+                itens: itens,
+                total: totalVenda,
+                data: dataVenda.toISOString()
+            });
+
+            // Atualiza dados do cliente
+            cliente.totalGasto += totalVenda;
+            cliente.numCompras += 1;
+        }
+    }
+
+
+    // --- LÓGICA DA APLICAÇÃO ---
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Inicialização
+        lucide.createIcons();
+        popularProdutos();
+        popularClientes();
+        popularVendas();
+        
+        // Renderizar a página inicial
+        showPage('home');
+        
+        // Event listeners de filtros
+        document.getElementById('filtro-cliente-nome').addEventListener('input', filtrarClientes);
+        document.getElementById('filtro-cliente-tag').addEventListener('change', filtrarClientes);
+        document.getElementById('filtro-cliente-sexo').addEventListener('change', filtrarClientes);
+    });
+    
+    function formatCurrency(value) {
+        return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('pt-BR');
+    }
+    
+    function getNomeCliente(clienteId) {
+        const cliente = db.clientes.find(c => c.id === clienteId);
+        return cliente ? cliente.nome : 'Cliente não encontrado';
+    }
+
+    function getNomeProduto(produtoId) {
+        const produto = db.produtos.find(p => p.id === produtoId);
+        return produto ? produto.nome : 'Produto não encontrado';
+    }
+
+    // --- LÓGICA DE NAVEGAÇÃO ---
+    function showPage(pageId) {
+        document.querySelectorAll('.page-content').forEach(page => page.classList.add('hidden'));
+        document.getElementById(`page-${pageId}`).classList.remove('hidden');
+
+        document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+        document.querySelector(`.sidebar-link[onclick="showPage('${pageId}')"]`).classList.add('active');
+
+        // Funções de renderização específicas de cada página
+        switch(pageId) {
+            case 'home':
+                renderizarFormVenda();
+                break;
+            case 'dashboard':
+                renderizarDashboard();
+                break;
+            case 'vendas':
+                configurarFiltroVendasDefault();
+                renderizarTabelaVendas(db.vendas.filter(v => new Date(v.data).toDateString() === new Date().toDateString()));
+                break;
+            case 'clientes':
+                renderizarFiltrosClientes();
+                renderizarTabelaClientes(db.clientes);
+                break;
+            case 'estoque':
+                renderizarTabelaEstoque();
+                break;
+            case 'campanhas':
+                renderizarFiltroCampanha();
+                break;
+            case 'usuarios':
+                renderizarTabelaUsuarios();
+                break;
+        }
+        lucide.createIcons(); // Recriar ícones na troca de página
+    }
+
+    // --- RENDERIZAÇÃO DAS PÁGINAS ---
+
+    // HOME (VENDA)
+    function renderizarFormVenda() {
+        const clienteSelect = document.getElementById('venda-cliente');
+        const produtoSelect = document.getElementById('venda-produto');
+        
+        clienteSelect.innerHTML = db.clientes.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+        produtoSelect.innerHTML = db.produtos.map(p => `<option value="${p.id}">${p.nome} - ${p.tamanho} (${p.quantidade} disp.)</option>`).join('');
+        renderizarCarrinho();
+    }
+
+    function adicionarItemVenda() {
+        const produtoId = parseInt(document.getElementById('venda-produto').value);
+        const quantidade = parseInt(document.getElementById('venda-qtd').value);
+        const produto = db.produtos.find(p => p.id === produtoId);
+
+        if (!produto || quantidade <= 0) {
+            alert('Produto ou quantidade inválida.');
+            return;
+        }
+        if (produto.quantidade < quantidade) {
+            alert('Quantidade em estoque insuficiente.');
+            return;
+        }
+
+        const itemExistente = carrinhoVenda.find(item => item.produtoId === produtoId);
+        if (itemExistente) {
+            itemExistente.quantidade += quantidade;
+        } else {
+            carrinhoVenda.push({
+                produtoId: produto.id,
+                nome: produto.nome,
+                quantidade: quantidade,
+                precoUnitario: produto.preco
+            });
+        }
+        renderizarCarrinho();
+    }
+    
+    function removerItemCarrinho(produtoId) {
+        carrinhoVenda = carrinhoVenda.filter(item => item.produtoId !== produtoId);
+        renderizarCarrinho();
+    }
+
+    function renderizarCarrinho() {
+        const carrinhoDiv = document.getElementById('carrinho-venda');
+        const totalSpan = document.getElementById('venda-total');
+        let total = 0;
+
+        if (carrinhoVenda.length === 0) {
+            carrinhoDiv.innerHTML = '<p class="text-gray-500 text-center py-8">Nenhum item adicionado.</p>';
+        } else {
+            carrinhoDiv.innerHTML = carrinhoVenda.map(item => {
+                const subtotal = item.quantidade * item.precoUnitario;
+                total += subtotal;
+                return `
+                    <div class="flex justify-between items-center text-sm">
+                        <div>
+                            <p class="font-semibold text-gray-800">${item.nome}</p>
+                            <p class="text-gray-500">${item.quantidade} x ${formatCurrency(item.precoUnitario)}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                             <span class="font-medium text-gray-700">${formatCurrency(subtotal)}</span>
+                             <button onclick="removerItemCarrinho(${item.produtoId})" class="text-red-500 hover:text-red-700">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                             </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        totalSpan.textContent = formatCurrency(total);
+        lucide.createIcons();
+    }
+
+    function finalizarVenda() {
+        if (carrinhoVenda.length === 0) {
+            alert('Adicione itens ao carrinho para finalizar a venda.');
+            return;
+        }
+        const clienteId = parseInt(document.getElementById('venda-cliente').value);
+        const total = carrinhoVenda.reduce((acc, item) => acc + item.precoUnitario * item.quantidade, 0);
+
+        const novaVenda = {
+            id: (db.vendas.length > 0 ? Math.max(...db.vendas.map(v => v.id)) : 1000) + 1,
+            clienteId: clienteId,
+            itens: carrinhoVenda.map(i => ({ produtoId: i.produtoId, quantidade: i.quantidade, precoUnitario: i.precoUnitario })),
+            total: total,
+            data: new Date().toISOString()
+        };
+
+        db.vendas.push(novaVenda);
+
+        // Atualiza estoque e dados do cliente
+        carrinhoVenda.forEach(item => {
+            const produto = db.produtos.find(p => p.id === item.produtoId);
+            if (produto) produto.quantidade -= item.quantidade;
+        });
+        const cliente = db.clientes.find(c => c.id === clienteId);
+        if (cliente) {
+            cliente.totalGasto += total;
+            cliente.numCompras += 1;
+        }
+
+        carrinhoVenda = [];
+        renderizarCarrinho();
+        renderizarFormVenda();
+        abrirModalConfirmacao('Venda realizada com sucesso!', 'A venda foi registrada e o estoque atualizado.');
+    }
+
+    // DASHBOARD
+    let vendasChartInstance, categoriasChartInstance;
+    function renderizarDashboard() {
+        // Métricas
+        const hoje = new Date().toDateString();
+        const vendasHoje = db.vendas.filter(v => new Date(v.data).toDateString() === hoje);
+        const faturamentoHoje = vendasHoje.reduce((acc, v) => acc + v.total, 0);
+        document.getElementById('metric-faturamento-hoje').textContent = formatCurrency(faturamentoHoje);
+        document.getElementById('metric-vendas-hoje').textContent = vendasHoje.length;
+
+        // Novos clientes no mês (simulação)
+        document.getElementById('metric-novos-clientes').textContent = db.clientes.filter(c => c.numCompras <= 1 && c.totalGasto > 0).length;
+        
+        // Baixo estoque (<= 5 unidades)
+        document.getElementById('metric-baixo-estoque').textContent = db.produtos.filter(p => p.quantidade <= 5).length;
+        
+        // Gráficos
+        renderizarGraficoVendas();
+        renderizarGraficoCategorias();
+    }
+    
+    function renderizarGraficoVendas() {
+        const ctx = document.getElementById('vendasChart').getContext('2d');
+        const labels = [];
+        const data = [];
+
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            labels.push(d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }));
+            const vendasDia = db.vendas.filter(v => new Date(v.data).toDateString() === d.toDateString());
+            const faturamentoDia = vendasDia.reduce((acc, v) => acc + v.total, 0);
+            data.push(faturamentoDia);
+        }
+
+        if (vendasChartInstance) vendasChartInstance.destroy();
+        vendasChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Faturamento',
+                    data: data,
+                    backgroundColor: 'rgba(79, 70, 229, 0.8)',
+                    borderColor: 'rgba(79, 70, 229, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) { return formatCurrency(value); }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `Faturamento: ${formatCurrency(context.raw)}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    function renderizarGraficoCategorias() {
+        const ctx = document.getElementById('categoriasChart').getContext('2d');
+        const vendasPorCategoria = {};
+
+        db.vendas.forEach(venda => {
+            venda.itens.forEach(item => {
+                const produto = db.produtos.find(p => p.id === item.produtoId);
+                if(produto){
+                    if(!vendasPorCategoria[produto.categoria]){
+                        vendasPorCategoria[produto.categoria] = 0;
+                    }
+                    vendasPorCategoria[produto.categoria] += item.quantidade * item.precoUnitario;
+                }
+            });
+        });
+        
+        const labels = Object.keys(vendasPorCategoria);
+        const data = Object.values(vendasPorCategoria);
+
+        if (categoriasChartInstance) categoriasChartInstance.destroy();
+        categoriasChartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Vendas por Categoria',
+                    data: data,
+                    backgroundColor: [
+                        'rgba(79, 70, 229, 0.8)',
+                        'rgba(30, 64, 175, 0.8)',
+                        'rgba(5, 150, 105, 0.8)',
+                        'rgba(217, 119, 6, 0.8)',
+                    ],
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                     tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    label += formatCurrency(context.raw);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // VENDAS
+    function configurarFiltroVendasDefault() {
+        const hoje = new Date().toISOString().split('T')[0];
+        document.getElementById('data-inicio').value = hoje;
+        document.getElementById('data-fim').value = hoje;
+    }
+
+    function filtrarVendas() {
+        const inicio = new Date(document.getElementById('data-inicio').value);
+        inicio.setHours(0, 0, 0, 0);
+        const fim = new Date(document.getElementById('data-fim').value);
+        fim.setHours(23, 59, 59, 999);
+
+        const vendasFiltradas = db.vendas.filter(venda => {
+            const dataVenda = new Date(venda.data);
+            return dataVenda >= inicio && dataVenda <= fim;
+        });
+        renderizarTabelaVendas(vendasFiltradas);
+    }
+    
+    function renderizarTabelaVendas(vendas) {
+        const tbody = document.getElementById('tabela-vendas');
+        vendas.sort((a,b) => new Date(b.data) - new Date(a.data));
+        
+        tbody.innerHTML = vendas.map(venda => `
+            <tr class="bg-white border-b hover:bg-gray-50">
+                <td class="px-6 py-4 font-medium text-gray-900">${venda.id}</td>
+                <td class="px-6 py-4">${getNomeCliente(venda.clienteId)}</td>
+                <td class="px-6 py-4">${formatDate(venda.data)}</td>
+                <td class="px-6 py-4">${venda.itens.length}</td>
+                <td class="px-6 py-4 font-semibold">${formatCurrency(venda.total)}</td>
+            </tr>
+        `).join('');
+    }
+
+    // CLIENTES
+    function renderizarFiltrosClientes() {
+        const tagSelect = document.getElementById('filtro-cliente-tag');
+        const todasTags = [...new Set(db.clientes.flatMap(c => c.tags))];
+        tagSelect.innerHTML = '<option value="">Todas as Tags</option>' + todasTags.map(tag => `<option value="${tag}">${tag}</option>`).join('');
+    }
+
+    function filtrarClientes() {
+        const nomeFiltro = document.getElementById('filtro-cliente-nome').value.toLowerCase();
+        const tagFiltro = document.getElementById('filtro-cliente-tag').value;
+        const sexoFiltro = document.getElementById('filtro-cliente-sexo').value;
+
+        let clientesFiltrados = db.clientes.filter(cliente => {
+            const matchNome = cliente.nome.toLowerCase().includes(nomeFiltro);
+            const matchTag = !tagFiltro || cliente.tags.includes(tagFiltro);
+            const matchSexo = !sexoFiltro || cliente.sexo === sexoFiltro;
+            return matchNome && matchTag && matchSexo;
+        });
+
+        renderizarTabelaClientes(clientesFiltrados);
+    }
+
+    function renderizarTabelaClientes(clientes) {
+        const tbody = document.getElementById('tabela-clientes');
+        
+        // Ordena por mais ativo (valor * 0.7 + recorrencia * 0.3)
+        clientes.sort((a, b) => (b.totalGasto * 0.7 + b.numCompras * 0.3) - (a.totalGasto * 0.7 + a.numCompras * 0.3));
+        
+        tbody.innerHTML = clientes.map(cliente => `
+            <tr class="bg-white border-b hover:bg-gray-50">
+                <td class="px-6 py-4 font-medium text-gray-900">${cliente.nome}</td>
+                <td class="px-6 py-4">${cliente.email}<br>${cliente.telefone}</td>
+                <td class="px-6 py-4">${formatCurrency(cliente.totalGasto)}</td>
+                <td class="px-6 py-4 text-center">${cliente.numCompras}</td>
+                <td class="px-6 py-4">
+                    ${cliente.tags.map(tag => `<span class="bg-indigo-100 text-indigo-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded">${tag}</span>`).join('')}
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // ESTOQUE
+    function renderizarTabelaEstoque() {
+        const tbody = document.getElementById('tabela-estoque');
+        tbody.innerHTML = db.produtos.map(p => `
+            <tr class="bg-white border-b hover:bg-gray-50">
+                <td class="px-6 py-4">${p.sku}</td>
+                <td class="px-6 py-4 font-medium text-gray-900">${p.nome}</td>
+                <td class="px-6 py-4">${p.categoria}</td>
+                <td class="px-6 py-4">${p.cor}</td>
+                <td class="px-6 py-4">${p.tamanho}</td>
+                <td class="px-6 py-4 text-center font-bold ${p.quantidade <= 5 ? 'text-red-600' : 'text-gray-700'}">${p.quantidade}</td>
+                <td class="px-6 py-4">${formatCurrency(p.preco)}</td>
+                <td class="px-6 py-4 flex gap-2">
+                    <button class="text-blue-600 hover:text-blue-800"><i data-lucide="edit" class="w-4 h-4"></i></button>
+                    <button class="text-red-600 hover:text-red-800"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </td>
+            </tr>
+        `).join('');
+        lucide.createIcons();
+    }
+    
+    function abrirModalProduto() {
+        const modalContent = document.getElementById('modal-content');
+        modalContent.innerHTML = `
+            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Novo Produto</h3>
+            <form id="form-produto" class="space-y-4">
+                 <div class="grid grid-cols-2 gap-4">
+                     <div>
+                        <label for="prod-nome" class="block text-sm font-medium text-gray-700">Nome</label>
+                        <input type="text" id="prod-nome" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                     </div>
+                     <div>
+                        <label for="prod-sku" class="block text-sm font-medium text-gray-700">SKU</label>
+                        <input type="text" id="prod-sku" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                    </div>
+                </div>
+                 <div>
+                    <label for="prod-desc" class="block text-sm font-medium text-gray-700">Descrição</label>
+                    <textarea id="prod-desc" rows="2" class="mt-1 block w-full p-2 border border-gray-300 rounded-md"></textarea>
+                </div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <label for="prod-cat" class="block text-sm font-medium text-gray-700">Categoria</label>
+                        <input type="text" id="prod-cat" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label for="prod-cor" class="block text-sm font-medium text-gray-700">Cor</label>
+                        <input type="text" id="prod-cor" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label for="prod-tamanho" class="block text-sm font-medium text-gray-700">Tamanho</label>
+                        <input type="text" id="prod-tamanho" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="prod-preco" class="block text-sm font-medium text-gray-700">Preço</label>
+                        <input type="number" step="0.01" id="prod-preco" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                    </div>
+                     <div>
+                        <label for="prod-qtd" class="block text-sm font-medium text-gray-700">Quantidade</label>
+                        <input type="number" id="prod-qtd" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3 pt-4">
+                    <button type="button" onclick="fecharModal()" class="py-2 px-4 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">Cancelar</button>
+                    <button type="submit" class="py-2 px-4 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Salvar</button>
+                </div>
+            </form>
+        `;
+        document.getElementById('form-produto').onsubmit = (e) => {
+            e.preventDefault();
+            // Lógica para salvar produto aqui
+            fecharModal();
+            renderizarTabelaEstoque();
+            abrirModalConfirmacao("Sucesso!", "Produto salvo com sucesso.");
+        };
+        abrirModal();
+    }
+    
+    // RELATÓRIOS
+    function exportarRelatorio(tipo) {
+        let data = [];
+        let filename = `relatorio_${tipo}.xlsx`;
+        
+        switch(tipo) {
+            case 'churn':
+                data = db.clientes.filter(c => c.numCompras > 0).sort((a,b) => a.numCompras - b.numCompras).slice(0, 10)
+                    .map(c => ({ Nome: c.nome, 'Última Compra (simulado)': `${Math.floor(Math.random() * 60) + 30} dias atrás`, 'Valor Gasto': c.totalGasto }));
+                break;
+            case 'clientes':
+                data = db.clientes.map(c => ({ ID: c.id, Nome: c.nome, Email: c.email, Telefone: c.telefone, 'Total Gasto': c.totalGasto, Compras: c.numCompras }));
+                break;
+            case 'produtos':
+                data = db.produtos.map(p => ({ SKU: p.sku, Produto: p.nome, Categoria: p.categoria, Quantidade: p.quantidade, Preço: p.preco }));
+                break;
+            case 'previsao_vendas':
+                data = [{ 'Produto': 'Camiseta Básica Preta', 'Previsão Próximo Mês': 120, 'Confiança': '85%' },
+                        { 'Produto': 'Calça Jeans Slim Azul', 'Previsão Próximo Mês': 85, 'Confiança': '78%' }];
+                break;
+            case 'sugestao_compras':
+                data = db.produtos.filter(p => p.quantidade <= 10).map(p => ({ Produto: p.nome, 'Estoque Atual': p.quantidade, 'Sugestão de Compra': 30 }));
+                break;
+            case 'satisfacao':
+                data = [{ 'Cliente': 'Lucas Silva', NPS: 10, 'Comentário': 'Excelente atendimento!' },
+                        { 'Cliente': 'Fernanda Oliveira', NPS: 8, 'Comentário': 'A loja é bonita, mas os preços são um pouco altos.' }];
+                break;
+        }
+
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Relatório");
+        XLSX.writeFile(wb, filename);
+    }
+    
+    // CAMPANHAS
+    function renderizarFiltroCampanha() {
+        const divFiltro = document.getElementById('filtro-campanha-clientes');
+        divFiltro.innerHTML = db.clientes.map(c => `
+            <div class="flex items-center">
+                <input id="cliente-camp-${c.id}" type="checkbox" value="${c.id}" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" onchange="atualizarContadorClientes()">
+                <label for="cliente-camp-${c.id}" class="ml-2 block text-sm text-gray-900">${c.nome}</label>
+            </div>
+        `).join('');
+    }
+
+    function atualizarContadorClientes() {
+        const count = document.querySelectorAll('#filtro-campanha-clientes input:checked').length;
+        document.getElementById('clientes-selecionados-count').textContent = count;
+    }
+    
+    function enviarCampanha() {
+        const selecionados = document.querySelectorAll('#filtro-campanha-clientes input:checked');
+        const mensagem = document.getElementById('mensagem-campanha').value;
+
+        if (selecionados.length === 0 || !mensagem) {
+            alert('Selecione ao menos um cliente e escreva uma mensagem.');
+            return;
+        }
+
+        abrirModalConfirmacao('Campanha Enviada!', `Sua mensagem foi enviada para ${selecionados.length} cliente(s).`);
+    }
+
+    // USUÁRIOS
+    function renderizarTabelaUsuarios() {
+        const tbody = document.getElementById('tabela-usuarios');
+        tbody.innerHTML = db.usuarios.map(u => `
+             <tr class="bg-white border-b hover:bg-gray-50">
+                <td class="px-6 py-4 font-medium text-gray-900">${u.nome}</td>
+                <td class="px-6 py-4">${u.email}</td>
+                <td class="px-6 py-4">
+                     <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${u.tipo === 'Gerencial' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}">
+                        ${u.tipo}
+                    </span>
+                </td>
+                <td class="px-6 py-4 flex gap-2">
+                    <button class="text-blue-600 hover:text-blue-800"><i data-lucide="edit" class="w-4 h-4"></i></button>
+                    <button class="text-red-600 hover:text-red-800"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </td>
+            </tr>
+        `).join('');
+        lucide.createIcons();
+    }
+    
+    function abrirModalUsuario() {
+        const modalContent = document.getElementById('modal-content');
+        modalContent.innerHTML = `
+            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Novo Usuário</h3>
+            <form id="form-usuario" class="space-y-4">
+                <div>
+                    <label for="user-nome" class="block text-sm font-medium text-gray-700">Nome Completo</label>
+                    <input type="text" id="user-nome" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                </div>
+                <div>
+                    <label for="user-email" class="block text-sm font-medium text-gray-700">Email</label>
+                    <input type="email" id="user-email" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                </div>
+                <div>
+                    <label for="user-tipo" class="block text-sm font-medium text-gray-700">Tipo de Usuário</label>
+                    <select id="user-tipo" class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                        <option value="Operacional">Operacional</option>
+                        <option value="Gerencial">Gerencial</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-3 pt-4">
+                    <button type="button" onclick="fecharModal()" class="py-2 px-4 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">Cancelar</button>
+                    <button type="submit" class="py-2 px-4 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Salvar</button>
+                </div>
+            </form>
+        `;
+        document.getElementById('form-usuario').onsubmit = (e) => {
+            e.preventDefault();
+            // Lógica para salvar usuário aqui
+            fecharModal();
+            renderizarTabelaUsuarios();
+            abrirModalConfirmacao("Sucesso!", "Usuário salvo com sucesso.");
+        };
+        abrirModal();
+    }
+
+    // LÓGICA DE MODAIS
+    function abrirModal() {
+        const modalContainer = document.getElementById('modal-container');
+        const modalContent = document.getElementById('modal-content');
+        modalContainer.classList.remove('hidden');
+        setTimeout(() => {
+            modalContent.classList.remove('scale-95', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+    
+    function fecharModal() {
+        const modalContainer = document.getElementById('modal-container');
+        const modalContent = document.getElementById('modal-content');
+        modalContent.classList.add('scale-95', 'opacity-0');
+        modalContent.classList.remove('scale-100', 'opacity-100');
+        setTimeout(() => {
+            modalContainer.classList.add('hidden');
+        }, 200);
+    }
+    
+    function abrirModalConfirmacao(titulo, mensagem) {
+        const modalContent = document.getElementById('modal-content');
+        modalContent.innerHTML = `
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                    <i data-lucide="check" class="h-6 w-6 text-green-600"></i>
+                </div>
+                <h3 class="text-lg font-medium leading-6 text-gray-900 mt-4">${titulo}</h3>
+                <div class="mt-2">
+                    <p class="text-sm text-gray-500">${mensagem}</p>
+                </div>
+                <div class="mt-4">
+                    <button type="button" onclick="fecharModal()" class="inline-flex justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                        Ok
+                    </button>
+                </div>
+            </div>
+        `;
+        lucide.createIcons();
+        abrirModal();
+    }
+    
+    // Fechar modal ao clicar fora
+    document.getElementById('modal-container').addEventListener('click', (event) => {
+        if(event.target.id === 'modal-container') {
+            fecharModal();
+        }
+    });
+
+    </script>
+</body>
+</html>
